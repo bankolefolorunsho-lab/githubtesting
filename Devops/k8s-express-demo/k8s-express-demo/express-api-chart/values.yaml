@@ -1,0 +1,58 @@
+# express-api-chart/values.yaml
+
+replicaCount: 2
+
+image:
+  repository: docker.io/library/k8s-express-demo
+  pullPolicy: Never
+  tag: "v2"
+
+service:
+  type: ClusterIP
+  port: 3000
+
+# We'll add this custom section for your storage
+persistence:
+  enabled: true
+  size: 1Gi
+  mountPath: /data
+# Add this near the bottom of values.yaml
+volumeMounts:
+  - name: storage
+    mountPath: /data
+
+volumes:
+  - name: storage
+    persistentVolumeClaim:
+      # This matches the name we used in our pvc.yaml
+      claimName: express-demo-pvc
+      # Add this to your existing values.yaml
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+autoscaling:
+  enabled: false
+
+# These help the liveness/readiness probes in deployment.yaml
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
